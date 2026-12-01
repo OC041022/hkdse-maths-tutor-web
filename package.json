@@ -2,6 +2,7 @@
   "name": "webapp-conversation",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.34.9",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -91,6 +92,13 @@
     ],
     "**/*.ts?(x)": [
       "eslint --fix"
+    ]
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "sharp",
+      "unrs-resolver"
     ]
   }
 }

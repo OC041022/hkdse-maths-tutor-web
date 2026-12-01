@@ -1,4 +1,10 @@
 # Conversation Web App Template
+
+> **This fork** is the web client for an HKDSE Mathematics (Core) AI tutor built on
+> Dify Cloud. It adds inline KaTeX rendering, a wider answer layout, and a
+> bilingual "How to use" panel on the welcome screen.
+> Deployment instructions are in **[DEPLOY.md](./DEPLOY.md)**.
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Config App

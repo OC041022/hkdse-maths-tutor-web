@@ -1,0 +1,126 @@
+# Deploying this fork to Vercel
+
+This repository is a fork of
+[`langgenius/webapp-conversation`](https://github.com/langgenius/webapp-conversation),
+the standalone web client for a Dify chat app. It is the front end for the
+HKDSE Mathematics (Core) tutor; the workflow itself lives in Dify Cloud.
+
+## What this fork changes
+
+| File | Change |
+|---|---|
+| `app/components/base/streamdown-markdown.tsx` | Turns on **inline KaTeX**. Upstream ships `remark-math` with `singleDollarTextMath: false`, so `$x^2$` was printed as literal dollars. Passing `remark-math` again with the option enabled makes `$…$` and `$$…$$` both typeset. |
+| `app/styles/globals.css` | KaTeX sizing and horizontal scroll for display equations, plus `overflow-wrap` so long expressions do not widen the bubble. |
+| `app/components/chat/answer/index.tsx` | Answer text 14px → 15px with a 1.75 line height; the workflow box no longer forces a 480px minimum width on phones. |
+| `app/components/welcome/usage-guide.tsx` | New bilingual (EN / 繁中) "How to use" panel on the welcome screen. |
+| `app/components/welcome/index.tsx` | Renders the guide above the start button in every welcome variant. |
+| `package.json` | Pins `packageManager: pnpm@10.34.9` (pnpm 12 rejects this repo) and whitelists the three packages that need install scripts. |
+| `pnpm-lock.yaml` | Regenerated. Upstream's lockfile was stale (`eslint-config-next` mismatch), which makes `--frozen-lockfile` installs fail. |
+
+Nothing about the Dify workflow, the verifier, or the prompts is in this
+repository.
+
+## Before you start
+
+You need the **Web API key** for the Dify app:
+
+1. Open the app in Dify Cloud.
+2. Left sidebar → **API Access**.
+3. Copy the key under **API Key** (it starts with `app-`).
+
+Keep it somewhere temporary; you will paste it into Vercel, not into this repo.
+
+## Step 1 — Fork on GitHub
+
+Open <https://github.com/langgenius/webapp-conversation> and click **Fork**.
+Name it something like `hkdse-maths-tutor-web`. Leave "Copy the `main` branch"
+selected.
+
+You now have `https://github.com/<your-username>/hkdse-maths-tutor-web`.
+
+## Step 2 — Push this modified copy
+
+The changes are already committed on a branch in this local clone. Point it at
+your fork and push:
+
+```powershell
+cd C:\Users\mypc\webapp-conversation
+
+git remote rename origin upstream
+git remote add origin https://github.com/<your-username>/hkdse-maths-tutor-web.git
+
+git push -u origin ui/maths-tutor
+```
+
+Then, on GitHub, either:
+
+- open the branch and click **Contribute → Open pull request** into `main`, and
+  merge it, or
+- make `ui/maths-tutor` the default branch under **Settings → Branches**.
+
+Vercel will deploy whatever branch you import, so either is fine.
+
+> If `git push` asks for a password, GitHub wants a **personal access token**,
+> not your account password: **Settings → Developer settings → Personal access
+> tokens → Tokens (classic) → Generate new token**, scope `repo`. Paste the
+> token when Git asks for the password.
+
+## Step 3 — Import into Vercel
+
+1. Go to <https://vercel.com/new>.
+2. **Import Git Repository** → choose your fork.
+3. Framework preset: **Next.js** (detected automatically).
+4. Do **not** change the build settings. Vercel reads `packageManager` from
+   `package.json` and installs with pnpm 10.34.9.
+5. Open **Environment Variables** and add the three below **before** clicking
+   Deploy.
+
+## Step 4 — Environment variables
+
+| Name | Value |
+|---|---|
+| `NEXT_PUBLIC_APP_ID` | `278a8b5c-88c4-4e3a-8bda-f513b17682c1` |
+| `NEXT_PUBLIC_APP_KEY` | the `app-…` Web API key from Dify → API Access |
+| `NEXT_PUBLIC_API_URL` | `https://api.dify.ai/v1` |
+
+No quotes, no trailing spaces. Apply each to **Production**, **Preview** and
+**Development** unless you only care about production.
+
+Click **Deploy**. The first build takes 2–4 minutes.
+
+## Step 5 — Check the deployment
+
+1. Open the `*.vercel.app` URL.
+2. The welcome screen should show the app title, the "How to use / 使用說明"
+   panel, and a start button.
+3. Start a chat and send `Solve x^2 - 5x + 6 = 0`.
+4. You should see numbered steps, typeset mathematics (a real fraction, not
+   `\frac`), and a final answer of `2, 3`.
+
+If the maths appears as raw `$x^2$` **in the chat reply**, the client is fine —
+the model wrote plain text instead of LaTeX. That is a prompt matter in Dify,
+not a deployment problem. See the project's build log, entry L11.
+
+## About `NEXT_PUBLIC_APP_KEY`
+
+`NEXT_PUBLIC_` variables are compiled into the JavaScript bundle, so anyone who
+loads the site can read the key and call your Dify app directly. That is how
+every Dify web app works — the key is the app's public credential, not an
+admin secret. Consequences worth knowing:
+
+- It cannot reach your Dify account settings, other apps, or billing.
+- It can consume your app's message quota, so treat the URL as public.
+- If it leaks and gets abused, go to **API Access → Reset** in Dify, then update
+  the variable in Vercel and redeploy. Resetting breaks the old key instantly.
+
+Do not put the key in this repository, in a commit message, or in a screenshot.
+
+## Troubleshooting
+
+| Symptom | Cause |
+|---|---|
+| Blank page, `401` in the browser console | `NEXT_PUBLIC_APP_KEY` missing or wrong; or the Dify app was never **Published** (the web app serves the published build, not the draft). |
+| "App unavailable" / parameters fail to load | `NEXT_PUBLIC_APP_ID` or `NEXT_PUBLIC_API_URL` wrong. The URL must include `/v1`. |
+| Build fails at install | `pnpm-lock.yaml` and `package.json` are out of sync. Run `pnpm install` locally and commit the lockfile. |
+| Changes do not appear after a push | Vercel deploys the branch you imported. Check **Deployments** for the commit hash. |
+| Maths still shows `$` after this fork | The reply itself contains plain text; fix the Dify prompt, not the client. |

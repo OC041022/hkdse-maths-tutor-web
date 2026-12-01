@@ -128,3 +128,28 @@ a {
   background-clip: text;
   text-fill-color: transparent;
 }
+
+/* KaTeX: a display equation must never widen the chat bubble or the page.
+   Scroll it instead, and keep the type a shade larger than the body copy so
+   fractions and superscripts stay legible on a phone. */
+.katex {
+  font-size: 1.05em;
+}
+
+.katex-display {
+  margin: 0.75em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.15em 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.katex-display > .katex {
+  font-size: 1.15em;
+}
+
+/* Long unbroken strings (a URL, a polynomial with no spaces) should wrap
+   rather than push the bubble past its max width. */
+.streamdown-markdown {
+  overflow-wrap: anywhere;
+}

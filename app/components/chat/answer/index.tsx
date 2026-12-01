@@ -7,6 +7,7 @@ import { HandThumbDownIcon, HandThumbUpIcon } from '@heroicons/react/24/outline'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from '@/app/components/base/button'
+import BrandMark from '@/app/components/base/brand-mark'
 import StreamdownMarkdown from '@/app/components/base/streamdown-markdown'
 import Tooltip from '@/app/components/base/tooltip'
 import WorkflowProcess from '@/app/components/workflow/workflow-process'
@@ -19,7 +20,7 @@ import Thought from '../thought'
 function OperationBtn({ innerContent, onClick, className }: { innerContent: React.ReactNode, onClick?: () => void, className?: string }) {
   return (
     <div
-      className={`relative box-border flex items-center justify-center h-7 w-7 p-0.5 rounded-lg bg-white cursor-pointer text-gray-500 hover:text-gray-800 ${className ?? ''}`}
+      className={`relative box-border flex items-center justify-center h-7 w-7 p-0.5 rounded-lg bg-[#1b1b21] border border-[#2a2a31] cursor-pointer text-zinc-500 hover:text-zinc-200 ${className ?? ''}`}
       style={{ boxShadow: '0px 4px 6px -1px rgba(0, 0, 0, 0.1), 0px 2px 4px -2px rgba(0, 0, 0, 0.05)' }}
       onClick={onClick && onClick}
     >
@@ -97,7 +98,7 @@ const Answer: FC<IAnswerProps> = ({
     if (!rating) { return null }
 
     const isLike = rating === 'like'
-    const ratingIconClassname = isLike ? 'text-primary-600 bg-primary-100 hover:bg-primary-200' : 'text-red-600 bg-red-100 hover:bg-red-200'
+    const ratingIconClassname = isLike ? 'text-[#e8b563] bg-[#2a2316] hover:bg-[#382e1c]' : 'text-red-400 bg-[#2a1616] hover:bg-[#3a1d1d]'
     // The tooltip is always displayed, but the content is different for different scenarios.
     return (
       <Tooltip
@@ -105,7 +106,7 @@ const Answer: FC<IAnswerProps> = ({
         content={isLike ? '取消赞同' : '取消反对'}
       >
         <div
-          className="relative box-border flex items-center justify-center h-7 w-7 p-0.5 rounded-lg bg-white cursor-pointer text-gray-500 hover:text-gray-800"
+          className="relative box-border flex items-center justify-center h-7 w-7 p-0.5 rounded-lg bg-[#1b1b21] border border-[#2a2a31] cursor-pointer text-zinc-500 hover:text-zinc-200"
           style={{ boxShadow: '0px 4px 6px -1px rgba(0, 0, 0, 0.1), 0px 2px 4px -2px rgba(0, 0, 0, 0.05)' }}
           onClick={async () => {
             await onFeedback?.(id, { rating: null })
@@ -178,18 +179,19 @@ const Answer: FC<IAnswerProps> = ({
 
   return (
     <div key={id}>
-      <div className="flex items-start">
-        <div className={`${s.answerIcon} w-10 h-10 shrink-0`}>
+      <div className="flex items-start gap-3">
+        <div className='relative shrink-0'>
+          <BrandMark size='md' />
           {isResponding
             && (
-              <div className={s.typeingIcon}>
+              <div className='absolute inset-0 flex items-center justify-center rounded-xl bg-[#0b0b0d]/70'>
                 <LoadingAnim type="avatar" />
               </div>
             )}
         </div>
-        <div className={`${s.answerWrap} max-w-[calc(100%-3rem)]`}>
-          <div className={`${s.answer} relative text-[15px] leading-7 text-gray-900`}>
-            <div className={`ml-2 py-3.5 px-4 bg-gray-100 rounded-tr-2xl rounded-b-2xl ${workflowProcess && 'md:min-w-[480px]'}`}>
+        <div className={`${s.answerWrap} min-w-0 max-w-[calc(100%-3.25rem)]`}>
+          <div className={`${s.answer} relative text-[15px] leading-7 text-zinc-100`}>
+            <div className={`rounded-2xl border border-[#232329] bg-[#141418] px-4 py-3.5 ${workflowProcess && 'md:min-w-[480px]'}`}>
               {workflowProcess && (
                 <WorkflowProcess data={workflowProcess} hideInfo />
               )}
@@ -209,7 +211,7 @@ const Answer: FC<IAnswerProps> = ({
                   <div className="flex gap-1 mt-1 flex-wrap">
                     {suggestedQuestions.map((suggestion, index) => (
                       <div key={index} className="flex items-center gap-1">
-                        <Button className="text-sm" type="link" onClick={() => suggestionClick(suggestion)}>{suggestion}</Button>
+                        <Button className="!border-[#2a2a31] !bg-[#1b1b21] !text-[12.5px] !text-zinc-300 hover:!border-[#3a3a44] hover:!text-zinc-100" type="link" onClick={() => suggestionClick(suggestion)}>{suggestion}</Button>
                       </div>
                     ))}
                   </div>

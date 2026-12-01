@@ -19,7 +19,7 @@ import useBreakpoints, { MediaType } from '@/hooks/use-breakpoints'
 import Loading from '@/app/components/base/loading'
 import { replaceVarWithValues, userInputsFormToPromptVariables } from '@/utils/prompt'
 import AppUnavailable from '@/app/components/app-unavailable'
-import { API_KEY, APP_ID, APP_INFO, isShowPrompt, promptTemplate } from '@/config'
+import { API_KEY, APP_ID, APP_INFO, HIDDEN_INPUT_KEYS, isShowPrompt, promptTemplate } from '@/config'
 import type { Annotation as AnnotationType } from '@/types/log'
 import { addFileInfos, sortAgentSorts } from '@/utils/tools'
 
@@ -92,6 +92,11 @@ const Main: FC<IMainProps> = () => {
     // parse variables in introduction
     setChatList(generateNewChatListWithOpenStatement('', inputs))
   }
+
+  const handleQuickStart = (preset: string) => {
+    setPresetQuery(preset)
+    handleStartChat({})
+  }
   const hasSetInputs = (() => {
     if (!isNewConversation) { return true }
 
@@ -158,6 +163,7 @@ const Main: FC<IMainProps> = () => {
   const handleConversationIdChange = (id: string) => {
     if (id === '-1') {
       createNewChat()
+      setPresetQuery('')
       setConversationIdChangeBecauseOfNew(true)
     }
     else {
@@ -256,6 +262,7 @@ const Main: FC<IMainProps> = () => {
           })
         }
         const prompt_variables = userInputsFormToPromptVariables(user_input_form)
+          .filter(variable => !HIDDEN_INPUT_KEYS.includes(variable.key))
         setPromptConfig({
           prompt_template: promptTemplate,
           prompt_variables,
@@ -307,7 +314,7 @@ const Main: FC<IMainProps> = () => {
     let emptyRequiredInput = false
     promptConfig.prompt_variables.forEach((item) => {
       if (item.required && !currInputs[item.key])
-        emptyRequiredInput = true
+      { emptyRequiredInput = true }
     })
 
     if (emptyRequiredInput) {
@@ -323,6 +330,12 @@ const Main: FC<IMainProps> = () => {
   const [hasStopResponded, setHasStopResponded, getHasStopResponded] = useGetState(false)
   const [isRespondingConIsCurrCon, setIsRespondingConCurrCon, getIsRespondingConIsCurrCon] = useGetState(true)
   const [userQuery, setUserQuery] = useState('')
+  /**
+   * Sentence opener handed to the composer after a quick-action chip starts a
+   * chat, so "Teach me a topic" arrives as "Teach me the topic: " and the
+   * student finishes the line rather than facing another empty box.
+   */
+  const [presetQuery, setPresetQuery] = useState('')
 
   const updateCurrentQA = ({
     responseItem,
@@ -653,18 +666,18 @@ const Main: FC<IMainProps> = () => {
   if (!APP_ID || !APP_INFO || !promptConfig) { return <Loading type='app' /> }
 
   return (
-    <div className='bg-gray-100'>
+    <div className='bg-[#0b0b0d]'>
       <Header
         title={APP_INFO.title}
         isMobile={isMobile}
         onShowSideBar={showSidebar}
         onCreateNewChat={() => handleConversationIdChange('-1')}
       />
-      <div className="flex rounded-t-2xl bg-white overflow-hidden">
+      <div className="flex bg-[#0b0b0d] overflow-hidden">
         {/* sidebar */}
         {!isMobile && renderSidebar()}
         {isMobile && isShowSidebar && (
-          <div className='fixed inset-0 z-50' style={{ backgroundColor: 'rgba(35, 56, 118, 0.2)' }} onClick={hideSidebar} >
+          <div className='fixed inset-0 z-50' style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }} onClick={hideSidebar} >
             <div className='inline-block' onClick={e => e.stopPropagation()}>
               {renderSidebar()}
             </div>
@@ -682,6 +695,7 @@ const Main: FC<IMainProps> = () => {
             canEditInputs={canEditInputs}
             savedInputs={currInputs as Record<string, any>}
             onInputsChange={setCurrInputs}
+            onQuickStart={handleQuickStart}
           ></ConfigSence>
 
           {
@@ -695,6 +709,7 @@ const Main: FC<IMainProps> = () => {
                   checkCanSend={checkCanSend}
                   visionConfig={visionConfig}
                   fileConfig={fileConfig}
+                  presetQuery={presetQuery}
                 />
               </div>)
           }

@@ -3,10 +3,13 @@ import type { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ChatBubbleOvalLeftEllipsisIcon,
-  PencilSquareIcon,
+  PlusIcon,
 } from '@heroicons/react/24/outline'
-import { ChatBubbleOvalLeftEllipsisIcon as ChatBubbleOvalLeftEllipsisSolidIcon } from '@heroicons/react/24/solid'
-import Button from '@/app/components/base/button'
+import {
+  ChatBubbleOvalLeftEllipsisIcon as ChatBubbleOvalLeftEllipsisSolidIcon,
+} from '@heroicons/react/24/solid'
+import BrandMark from '@/app/components/base/brand-mark'
+import { API_KEY, APP_ID, APP_INFO } from '@/config'
 // import Card from './card'
 import type { ConversationItem } from '@/types/app'
 
@@ -24,62 +27,98 @@ export interface ISidebarProps {
 }
 
 const Sidebar: FC<ISidebarProps> = ({
-  copyRight,
   currentId,
   onCurrentIdChange,
   list,
 }) => {
   const { t } = useTranslation()
+  const isConfigured = Boolean(APP_ID && API_KEY)
+
   return (
     <div
-      className="shrink-0 flex flex-col overflow-y-auto bg-white pc:w-[244px] tablet:w-[192px] mobile:w-[240px]  border-r border-gray-200 tablet:h-[calc(100vh_-_3rem)] mobile:h-screen"
+      className="shrink-0 flex flex-col overflow-y-auto bg-[#0d0d10] pc:w-[260px] tablet:w-[208px] mobile:w-[260px] border-r border-[#1b1b21] tablet:h-[calc(100vh_-_3rem)] mobile:h-screen"
     >
+      {/* identity */}
+      <div className="flex items-start gap-3 px-4 pt-4 pb-3">
+        <BrandMark size="sm" className="mt-0.5" />
+        <div className="min-w-0">
+          <div className="truncate text-sm font-semibold tracking-tight text-zinc-100">
+            {APP_INFO.title}
+          </div>
+          <div className="truncate text-[11px] leading-4 text-zinc-500">
+            AI maths tutor
+          </div>
+        </div>
+      </div>
+
+      {/* new chat */}
       {list.length < MAX_CONVERSATION_LENTH && (
-        <div className="flex flex-shrink-0 p-4 !pb-0">
-          <Button
-            onClick={() => { onCurrentIdChange('-1') }}
-            className="group block w-full flex-shrink-0 !justify-start !h-9 text-primary-600 items-center text-sm"
+        <div className="px-3 pb-4">
+          <button
+            onClick={() => onCurrentIdChange('-1')}
+            className="group flex h-9 w-full items-center gap-2 rounded-lg border border-[#26262d] bg-[#141418] px-3 text-[13px] font-medium text-zinc-200 transition-colors hover:border-[#33333c] hover:bg-[#1a1a20]"
           >
-            <PencilSquareIcon className="mr-2 h-4 w-4" /> {t('app.chat.newChat')}
-          </Button>
+            <PlusIcon className="h-4 w-4 text-zinc-400 group-hover:text-zinc-200" />
+            {t('app.chat.newChat')}
+          </button>
         </div>
       )}
 
-      <nav className="mt-4 flex-1 space-y-1 bg-white p-4 !pt-0">
+      {/* chats */}
+      <div className="px-3 pb-2">
+        <div className="px-1 text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-600">
+          Chats
+        </div>
+      </div>
+      <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
+        {list.length === 0 && (
+          <p className="px-2 py-1 text-[12px] leading-5 text-zinc-600">
+            Your conversations will appear here.
+          </p>
+        )}
         {list.map((item) => {
           const isCurrent = item.id === currentId
-          const ItemIcon
-            = isCurrent ? ChatBubbleOvalLeftEllipsisSolidIcon : ChatBubbleOvalLeftEllipsisIcon
+          const ItemIcon = isCurrent
+            ? ChatBubbleOvalLeftEllipsisSolidIcon
+            : ChatBubbleOvalLeftEllipsisIcon
           return (
             <div
               onClick={() => onCurrentIdChange(item.id)}
               key={item.id}
               className={classNames(
                 isCurrent
-                  ? 'bg-primary-50 text-primary-600'
-                  : 'text-gray-700 hover:bg-gray-100 hover:text-gray-700',
-                'group flex items-center rounded-md px-2 py-2 text-sm font-medium cursor-pointer',
+                  ? 'bg-[#1a1a20] text-zinc-100'
+                  : 'text-zinc-400 hover:bg-[#141418] hover:text-zinc-200',
+                'group flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px]',
               )}
             >
               <ItemIcon
                 className={classNames(
-                  isCurrent
-                    ? 'text-primary-600'
-                    : 'text-gray-400 group-hover:text-gray-500',
-                  'mr-3 h-5 w-5 flex-shrink-0',
+                  isCurrent ? 'text-[#e8b563]' : 'text-zinc-600 group-hover:text-zinc-400',
+                  'h-4 w-4 flex-shrink-0',
                 )}
                 aria-hidden="true"
               />
-              {item.name}
+              <span className="truncate">{item.name}</span>
             </div>
           )
         })}
       </nav>
-      {/* <a className="flex flex-shrink-0 p-4" href="https://langgenius.ai/" target="_blank">
-        <Card><div className="flex flex-row items-center"><ChatBubbleOvalLeftEllipsisSolidIcon className="text-primary-600 h-6 w-6 mr-2" /><span>LangGenius</span></div></Card>
-      </a> */}
-      <div className="flex flex-shrink-0 pr-4 pb-4 pl-4">
-        <div className="text-gray-400 font-normal text-xs">© {copyRight} {(new Date()).getFullYear()}</div>
+
+      {/* status */}
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#1b1b21] px-4 py-3">
+        <span className="flex items-center gap-2 text-[10.5px] text-zinc-500">
+          <span
+            className={classNames(
+              'h-1.5 w-1.5 rounded-full',
+              isConfigured ? 'bg-emerald-400' : 'bg-amber-400',
+            )}
+          />
+          {isConfigured ? 'API connected' : 'Setup needed'}
+        </span>
+        <span className="text-[9.5px] uppercase tracking-[0.14em] text-zinc-700">
+          FYP
+        </span>
       </div>
     </div>
   )

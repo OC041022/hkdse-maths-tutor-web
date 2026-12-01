@@ -3,7 +3,7 @@ import type { FC } from 'react'
 import React from 'react'
 
 /**
- * Shown on the welcome screen, above the start button.
+ * Shown on the welcome screen, under the start button.
  *
  * The tutor is a chatflow with five routes (question, topic, hint, explain,
  * out of scope) and it answers in the language you write in. A new student
@@ -36,20 +36,20 @@ const TIPS: Tip[] = [
 
 const UsageGuide: FC = () => {
   return (
-    <div className='mt-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3'>
+    <div className='mt-6 rounded-xl border border-[#222228] bg-[#101014] px-4 py-3.5'>
       <div className='flex items-baseline justify-between gap-2'>
-        <div className='text-sm font-medium text-gray-800'>How to use</div>
-        <div className='text-xs text-gray-400'>使用說明</div>
+        <div className='text-[12px] font-medium text-zinc-300'>How to use</div>
+        <div className='text-[11px] text-zinc-600'>使用說明</div>
       </div>
-      <ol className='mt-2 space-y-2'>
+      <ol className='mt-2.5 space-y-2'>
         {TIPS.map((tip, index) => (
-          <li key={index} className='flex gap-2'>
-            <span className='mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-semibold text-indigo-600'>
+          <li key={index} className='flex gap-2.5'>
+            <span className='mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2a2316] text-[10.5px] font-semibold text-[#e8b563]'>
               {index + 1}
             </span>
             <div className='min-w-0'>
-              <p className='text-[13px] leading-5 text-gray-700'>{tip.en}</p>
-              <p className='text-[13px] leading-5 text-gray-500'>{tip.zh}</p>
+              <p className='text-[12.5px] leading-5 text-zinc-400'>{tip.en}</p>
+              <p className='text-[12.5px] leading-5 text-zinc-600'>{tip.zh}</p>
             </div>
           </li>
         ))}

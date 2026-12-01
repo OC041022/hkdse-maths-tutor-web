@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react'
 import cn from 'classnames'
 import { useTranslation } from 'react-i18next'
 import Textarea from 'rc-textarea'
+import { ArrowUpIcon } from '@heroicons/react/24/solid'
 import s from './style.module.css'
 import Answer from './answer'
 import Question from './question'
@@ -37,6 +38,8 @@ export interface IChatProps {
   controlClearQuery?: number
   visionConfig?: VisionSettings
   fileConfig?: FileUpload
+  /** Text to place in the composer when the chat first mounts. */
+  presetQuery?: string
 }
 
 const Chat: FC<IChatProps> = ({
@@ -51,6 +54,7 @@ const Chat: FC<IChatProps> = ({
   controlClearQuery,
   visionConfig,
   fileConfig,
+  presetQuery,
 }) => {
   const { t } = useTranslation()
   const { notify } = Toast
@@ -84,6 +88,13 @@ const Chat: FC<IChatProps> = ({
       queryRef.current = ''
     }
   }, [controlClearQuery])
+
+  useEffect(() => {
+    if (presetQuery) {
+      setQuery(presetQuery)
+      queryRef.current = presetQuery
+    }
+  }, [presetQuery])
   const {
     files,
     onUpload,
@@ -177,7 +188,7 @@ const Chat: FC<IChatProps> = ({
       {
         !isHideSendInput && (
           <div className='fixed z-10 bottom-0 left-1/2 transform -translate-x-1/2 pc:ml-[122px] tablet:ml-[96px] mobile:ml-0 pc:w-[794px] tablet:w-[794px] max-w-full mobile:w-full px-3.5'>
-            <div className='p-[5.5px] max-h-[150px] bg-white border-[1.5px] border-gray-200 rounded-xl overflow-y-auto'>
+            <div className='relative max-h-[150px] overflow-y-auto rounded-2xl border border-[#26262d] bg-[#141418] p-[5.5px] shadow-[0_16px_40px_rgba(0,0,0,0.45)] focus-within:border-[#3a3a44]'>
               {
                 visionConfig?.enabled && (
                   <>
@@ -214,17 +225,18 @@ const Chat: FC<IChatProps> = ({
               }
               <Textarea
                 className={`
-                  block w-full px-2 pr-[118px] py-[7px] leading-5 max-h-none text-base text-gray-700 outline-none appearance-none resize-none
+                  block w-full px-2 pr-[92px] py-[9px] leading-6 max-h-none text-[14px] text-zinc-100 bg-transparent outline-none appearance-none resize-none placeholder:text-zinc-600
                   ${visionConfig?.enabled && 'pl-12'}
                 `}
                 value={query}
+                placeholder='Ask a maths question, or paste one in...'
                 onChange={handleContentChange}
                 onKeyUp={handleKeyUp}
                 onKeyDown={handleKeyDown}
                 autoSize
               />
-              <div className="absolute bottom-2 right-6 flex items-center h-8">
-                <div className={`${s.count} mr-3 h-5 leading-5 text-sm bg-gray-50 text-gray-500 px-2 rounded`}>{query.trim().length}</div>
+              <div className="absolute bottom-2.5 right-3 flex items-center gap-2">
+                <div className={`${s.count} h-5 px-1 text-[11px] leading-5 text-zinc-500`}>{query.trim().length}</div>
                 <Tooltip
                   selector='send-tip'
                   htmlContent={
@@ -234,9 +246,14 @@ const Chat: FC<IChatProps> = ({
                     </div>
                   }
                 >
-                  <div className={`${s.sendBtn} w-8 h-8 cursor-pointer rounded-md`} onClick={handleSend}></div>
+                  <div className='flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[#e8b563] text-[#17130a] transition-colors hover:bg-[#f0c47a]' onClick={handleSend}>
+                    <ArrowUpIcon className='h-4 w-4' />
+                  </div>
                 </Tooltip>
               </div>
+            </div>
+            <div className='mx-auto mt-2 max-w-[560px] text-center text-[10.5px] leading-4 tracking-wide text-zinc-600'>
+              <span className='hidden tablet:inline'>Enter 傳送 · Shift+Enter 換行 · </span>Final answers are verified
             </div>
           </div>
         )

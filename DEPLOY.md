@@ -9,11 +9,13 @@ HKDSE Mathematics (Core) tutor; the workflow itself lives in Dify Cloud.
 
 | File | Change |
 |---|---|
+| `config/index.ts` | Real app name and description ("HKDSE Maths Tutor"); hides the `answer_key` start variable from the student form so nobody sees a field labelled "Answer key (testing only)". |
+| `app/components/base/brand-mark.tsx` | Gold `∑` tile used in the header, sidebar and hero — CSS only, no image asset. |
 | `app/components/base/streamdown-markdown.tsx` | Turns on **inline KaTeX**. Upstream ships `remark-math` with `singleDollarTextMath: false`, so `$x^2$` was printed as literal dollars. Passing `remark-math` again with the option enabled makes `$…$` and `$$…$$` both typeset. |
-| `app/styles/globals.css` | KaTeX sizing and horizontal scroll for display equations, plus `overflow-wrap` so long expressions do not widen the bubble. |
-| `app/components/chat/answer/index.tsx` | Answer text 14px → 15px with a 1.75 line height; the workflow box no longer forces a 480px minimum width on phones. |
-| `app/components/welcome/usage-guide.tsx` | New bilingual (EN / 繁中) "How to use" panel on the welcome screen. |
-| `app/components/welcome/index.tsx` | Renders the guide above the start button in every welcome variant. |
+| `app/styles/globals.css` | Dark base (`#0b0b0d`), dark scrollbars, KaTeX sizing, scrollable display equations, long-string wrapping. |
+| `app/components/header.tsx`, `sidebar/index.tsx` | Dark shell; sidebar gains the app identity, a bordered "New chat" button, a `CHATS` list with gold active state, and a connection status line. |
+| `app/components/welcome/*` | Centred hero (logo, title, description), four quick-action chips (solve / topic / hint / explain) that start a chat with a sentence opener in the composer, and the bilingual "How to use" panel. |
+| `app/components/chat/*` | Dark answer cards with the brand avatar, right-aligned question bubbles, and a rounded composer with a gold send button and keyboard hint. |
 | `package.json` | Pins `packageManager: pnpm@10.34.9` (pnpm 12 rejects this repo) and whitelists the three packages that need install scripts. |
 | `pnpm-lock.yaml` | Regenerated. Upstream's lockfile was stale (`eslint-config-next` mismatch), which makes `--frozen-lockfile` installs fail. |
 

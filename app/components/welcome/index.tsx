@@ -7,6 +7,7 @@ import FileUploaderInAttachmentWrapper from '../base/file-uploader-in-attachment
 import s from './style.module.css'
 import { AppInfoComp, ChatBtn, EditBtn, FootLogo, PromptTemplate } from './massive-component'
 import UsageGuide from './usage-guide'
+import QuickActions from './quick-actions'
 import type { AppInfo, PromptConfig } from '@/types/app'
 import Toast from '@/app/components/base/toast'
 import Select from '@/app/components/base/select'
@@ -25,6 +26,11 @@ export interface IWelcomeProps {
   canEditInputs: boolean
   savedInputs: Record<string, any>
   onInputsChange: (inputs: Record<string, any>) => void
+  /**
+   * Starts a new chat with a sentence opener already in the composer, used by
+   * the quick-action chips. Falls back to a plain start when not provided.
+   */
+  onQuickStart?: (preset: string) => void
 }
 
 const Welcome: FC<IWelcomeProps> = ({
@@ -37,6 +43,7 @@ const Welcome: FC<IWelcomeProps> = ({
   canEditInputs,
   savedInputs,
   onInputsChange,
+  onQuickStart,
 }) => {
   const { t } = useTranslation()
   const hasVar = promptConfig.prompt_variables.length > 0
@@ -82,10 +89,23 @@ const Welcome: FC<IWelcomeProps> = ({
 
   const renderHeader = () => {
     return (
-      <div className='absolute top-0 left-0 right-0 flex items-center justify-between border-b border-gray-100 mobile:h-12 tablet:h-16 px-8 bg-white'>
-        <div className='text-gray-900'>{conversationName}</div>
+      <div className='absolute top-0 left-0 right-0 flex items-center justify-between border-b border-[#1b1b21] mobile:h-12 tablet:h-16 px-8 bg-[#0b0b0d]'>
+        <div className='truncate text-[13px] font-medium text-zinc-300'>{conversationName}</div>
       </div>
     )
+  }
+
+  /**
+   * A chip does two things at once: start the chat (the composer only exists
+   * after that) and hand the opener to the chat input.
+   */
+  const handleQuickPick = (preset: string) => {
+    if (!canChat()) { return }
+    if (onQuickStart) {
+      onQuickStart(preset)
+      return
+    }
+    handleChat()
   }
 
   const renderInputs = () => {
@@ -206,61 +226,39 @@ const Welcome: FC<IWelcomeProps> = ({
   }
 
   const renderNoVarPanel = () => {
-    if (isPublicVersion) {
-      return (
-        <div>
-          <AppInfoComp siteInfo={siteInfo} />
-          <TemplateVarPanel
-            isFold={false}
-            header={
-              <>
-                <PanelTitle
-                  title={t('app.chat.publicPromptConfigTitle')}
-                  className='mb-1'
-                />
-                <PromptTemplate html={highLightPromoptTemplate} />
-                <UsageGuide />
-              </>
-            }
-          >
-            <ChatBtn onClick={handleChat} />
-          </TemplateVarPanel>
-        </div>
-      )
-    }
-    // private version
     return (
-      <TemplateVarPanel
-        isFold={false}
-        header={
-          <>
-            <AppInfoComp siteInfo={siteInfo} />
-            <UsageGuide />
-          </>
-        }
-      >
-        <ChatBtn onClick={handleChat} />
-      </TemplateVarPanel>
+      <div className='flex flex-col items-center'>
+        <AppInfoComp siteInfo={siteInfo} />
+        <QuickActions onPick={handleQuickPick} />
+        <ChatBtn className='mt-5' onClick={handleChat} />
+        <div className='mt-2 w-full max-w-[470px]'>
+          <UsageGuide />
+        </div>
+      </div>
     )
   }
 
   const renderVarPanel = () => {
     return (
-      <TemplateVarPanel
-        isFold={false}
-        header={
-          <>
-            <AppInfoComp siteInfo={siteInfo} />
-            <UsageGuide />
-          </>
-        }
-      >
-        {renderInputs()}
-        <ChatBtn
-          className='mt-3 mobile:ml-0 tablet:ml-[128px]'
-          onClick={handleChat}
-        />
-      </TemplateVarPanel>
+      <div className='flex flex-col items-center'>
+        <AppInfoComp siteInfo={siteInfo} />
+        <div className='mt-7 w-full max-w-[540px]'>
+          <TemplateVarPanel
+            isFold={false}
+            header={
+              <div className='text-[13px] font-medium text-zinc-300'>
+                {t('app.chat.publicPromptConfigTitle')}
+              </div>
+            }
+          >
+            {renderInputs()}
+            <ChatBtn
+              className='mt-4 mobile:ml-0 tablet:ml-[128px]'
+              onClick={handleChat}
+            />
+          </TemplateVarPanel>
+        </div>
+      </div>
     )
   }
 
@@ -365,7 +363,7 @@ const Welcome: FC<IWelcomeProps> = ({
         {/*  Has't set inputs  */}
         {
           !hasSetInputs && (
-            <div className='mobile:pt-[72px] tablet:pt-[128px] pc:pt-[200px]'>
+            <div className='mobile:pt-[56px] tablet:pt-[104px] pc:pt-[14vh]'>
               {hasVar
                 ? (
                   renderVarPanel()
@@ -382,21 +380,22 @@ const Welcome: FC<IWelcomeProps> = ({
 
         {/* foot */}
         {!hasSetInputs && (
-          <div className='mt-4 flex justify-between items-center h-8 text-xs text-gray-400'>
+          <div className='mt-8 flex justify-between items-center gap-3 h-8 text-[11px] text-zinc-600'>
 
             {siteInfo.privacy_policy
               ? <div>{t('app.chat.privacyPolicyLeft')}
                 <a
-                  className='text-gray-500'
+                  className='text-zinc-400 hover:text-zinc-200'
                   href={siteInfo.privacy_policy}
                   target='_blank'
                 >{t('app.chat.privacyPolicyMiddle')}</a>
                 {t('app.chat.privacyPolicyRight')}
               </div>
-              : <div>
+              : <div className='uppercase tracking-[0.12em] text-[10px] text-zinc-700'>
+                HKDSE Mathematics (Core)
               </div>}
-            <a className='flex items-center pr-3 space-x-3' href="https://dify.ai/" target="_blank">
-              <span className='uppercase'>{t('app.chat.powerBy')}</span>
+            <a className='flex items-center pr-3 space-x-2.5 opacity-70 hover:opacity-100' href="https://dify.ai/" target="_blank">
+              <span className='uppercase tracking-[0.12em] text-[10px]'>{t('app.chat.powerBy')}</span>
               <FootLogo />
             </a>
           </div>

@@ -25,6 +25,14 @@ export const getLocaleOnServer = async (): Promise<Locale> => {
   }
 
   // match locale
-  const matchedLocale = match(languages, locales, i18n.defaultLocale) as Locale
-  return matchedLocale
+  // A request with no usable Accept-Language (a crawler, an uptime check, a
+  // fetch() with no headers) makes the matcher throw. Falling back to the
+  // default locale is what the default argument is for; without this the page
+  // answers 500 to anything that is not a browser.
+  try {
+    return match(languages, locales, i18n.defaultLocale) as Locale
+  }
+  catch {
+    return i18n.defaultLocale as Locale
+  }
 }

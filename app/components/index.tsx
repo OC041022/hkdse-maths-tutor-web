@@ -27,6 +27,34 @@ export interface IMainProps {
   params: any
 }
 
+/**
+ * Ask Dify for a conversation's transcript by id, for the case where the
+ * conversation list does not mention it — the list is paginated (limit 20), or
+ * it was fetched under a session that no longer exists.
+ *
+ * Messages back means the conversation is ours and worth restoring. An empty
+ * answer (or an error) means the pointer in localStorage is stale, and the
+ * caller opens a new chat instead of showing a broken one.
+ */
+const recoverConversation = async (id: string): Promise<ConversationItem | null> => {
+  try {
+    const { data } = await fetchChatList(id) as any
+    if (!Array.isArray(data) || data.length === 0) { return null }
+    // Dify returns newest first, so the last item is the opening question.
+    const firstQuestion = data[data.length - 1]?.query
+    return {
+      id,
+      name: firstQuestion ? String(firstQuestion).slice(0, 40) : 'Previous chat',
+      inputs: {},
+      introduction: '',
+      suggested_questions: [],
+    }
+  }
+  catch {
+    return null
+  }
+}
+
 const Main: FC<IMainProps> = () => {
   const { t } = useTranslation()
   const media = useBreakpoints()
@@ -243,7 +271,19 @@ const Main: FC<IMainProps> = () => {
           return
         }
         const _conversationId = getConversationIdFromStorage(APP_ID)
-        const currentConversation = conversations.find(item => item.id === _conversationId)
+        let currentConversation = conversations.find(item => item.id === _conversationId)
+
+        // The stored id is only usable if the list still contains it. When it
+        // does not, probe the transcript directly before giving up: that covers
+        // a paginated list and a list fetched under a stale session.
+        if (!currentConversation && _conversationId) {
+          const recovered = await recoverConversation(_conversationId)
+          if (recovered) {
+            currentConversation = recovered
+            conversations.unshift(recovered)
+          }
+        }
+
         const isNotNewConversation = !!currentConversation
 
         // fetch new conversation info
@@ -256,7 +296,7 @@ const Main: FC<IMainProps> = () => {
         })
         if (isNotNewConversation) {
           setExistConversationInfo({
-            name: currentConversation.name || t('app.chat.newChatDefaultName'),
+            name: currentConversation?.name || t('app.chat.newChatDefaultName'),
             introduction,
             suggested_questions,
           })

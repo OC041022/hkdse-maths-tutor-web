@@ -14,6 +14,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       data: [],
       error: error.message,
+    }, {
+      headers: setSession(sessionId),
     })
   }
 }

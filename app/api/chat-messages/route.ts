@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server'
-import { client, getInfo } from '@/app/api/utils/common'
+import { client, getInfo, setSession } from '@/app/api/utils/common'
 
 export async function POST(request: NextRequest) {
   const body = await request.json()
@@ -10,7 +10,10 @@ export async function POST(request: NextRequest) {
     conversation_id: conversationId,
     response_mode: responseMode,
   } = body
-  const { user } = getInfo(request)
+  const { sessionId, user } = getInfo(request)
   const res = await client.createChatMessage(inputs, query, user, responseMode, conversationId, files)
-  return new Response(res.data as any)
+  // The first message is what creates the conversation. Return the session
+  // cookie here too, so a browser that skipped /api/parameters still gets an
+  // identity it will keep after it is closed.
+  return new Response(res.data as any, { headers: setSession(sessionId) })
 }

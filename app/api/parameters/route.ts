@@ -11,6 +11,8 @@ export async function GET(request: NextRequest) {
     })
   }
   catch (error) {
-    return NextResponse.json([])
+    // Keep the identity even when Dify is unreachable: losing the cookie here
+    // would strand the student in a fresh conversation on the next request.
+    return NextResponse.json([], { headers: setSession(sessionId) })
   }
 }

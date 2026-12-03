@@ -55,6 +55,30 @@ const recoverConversation = async (id: string): Promise<ConversationItem | null>
   }
 }
 
+/**
+ * Dify stores a declared input that was never filled as `null`, not `''`.
+ *
+ * `/api/conversations` returns `{"inputs": {"answer_key": null}}` for a chat
+ * whose Start-node input was left empty. The composer's send path reads
+ * `value.supportFileType` on every entry, so that null throws
+ * `TypeError: Cannot read properties of null (reading 'supportFileType')`
+ * *before* the message is sent — the question and its placeholder are never
+ * added to the list, and no request leaves the browser.
+ *
+ * Because the first message of a chat runs with the inputs the welcome screen
+ * built (never null), the failure only appears from the second message on, in
+ * an existing conversation. Normalising at the boundary keeps every consumer
+ * (send path, inputs panel, opening statement) seeing a string.
+ */
+const normaliseInputs = (inputs?: Record<string, any> | null): Record<string, any> => {
+  const out: Record<string, any> = {}
+  Object.keys(inputs || {}).forEach((key) => {
+    const value = (inputs as Record<string, any>)[key]
+    out[key] = value === null || value === undefined ? '' : value
+  })
+  return out
+}
+
 const Main: FC<IMainProps> = () => {
   const { t } = useTranslation()
   const media = useBreakpoints()
@@ -143,7 +167,7 @@ const Main: FC<IMainProps> = () => {
     let notSyncToStateInputs: Record<string, any> | undefined | null = {}
     if (!isNewConversation) {
       const item = conversationList.find(item => item.id === currConversationId)
-      notSyncToStateInputs = item?.inputs || {}
+      notSyncToStateInputs = normaliseInputs(item?.inputs)
       setCurrInputs(notSyncToStateInputs as any)
       notSyncToStateIntroduction = item?.introduction || ''
       setExistConversationInfo({
@@ -153,7 +177,7 @@ const Main: FC<IMainProps> = () => {
       })
     }
     else {
-      notSyncToStateInputs = newConversationInputs
+      notSyncToStateInputs = normaliseInputs(newConversationInputs)
       setCurrInputs(notSyncToStateInputs)
     }
 
@@ -416,8 +440,11 @@ const Main: FC<IMainProps> = () => {
     }
     const toServerInputs: Record<string, any> = {}
     if (currInputs) {
-      Object.keys(currInputs).forEach((key) => {
-        const value = currInputs[key]
+      // Normalise first: a stored input can be null (see normaliseInputs), and
+      // reading `.supportFileType` off null aborts the whole send silently.
+      const safeInputs = normaliseInputs(currInputs)
+      Object.keys(safeInputs).forEach((key) => {
+        const value = safeInputs[key]
         if (value.supportFileType) { toServerInputs[key] = transformToServerFile(value) }
 
         else if (value[0]?.supportFileType) { toServerInputs[key] = value.map((item: any) => transformToServerFile(item)) }

@@ -332,9 +332,21 @@ const Main: FC<IMainProps> = () => {
           prompt_variables,
         } as PromptConfig)
         const outerFileUploadEnabled = !!file_upload?.enabled
+        // Dify reports `file_upload.enabled` and `file_upload.image.enabled` separately, and an
+        // app import resets the image sub-flag while the graph still accepts photos. The API
+        // accepts an image even in that state (upload + chat-messages with `files` succeeds), so
+        // treat the parent toggle plus an image in `allowed_file_types` as enough. Otherwise the
+        // upload button silently disappears after every re-import (see dify/BUILD-LOG.md L19/L23).
+        const allowedTypes: string[] = Array.isArray(file_upload?.allowed_file_types)
+          ? file_upload.allowed_file_types
+          : []
+        const imageUploadEnabled = outerFileUploadEnabled
+          && (!!file_upload?.image?.enabled || allowedTypes.includes('image'))
         setVisionConfig({
           ...file_upload?.image,
-          enabled: !!(outerFileUploadEnabled && file_upload?.image?.enabled),
+          enabled: imageUploadEnabled,
+          // Scope is one printed question per photo, whatever the app's global limit says.
+          number_limits: imageUploadEnabled ? 1 : 0,
           image_file_size_limit: file_upload?.fileUploadConfig?.image_file_size_limit || system_parameters?.image_file_size_limit || 10,
         })
         setFileConfig({

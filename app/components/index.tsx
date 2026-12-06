@@ -347,10 +347,15 @@ const Main: FC<IMainProps> = () => {
           enabled: imageUploadEnabled,
           // Scope is one printed question per photo, whatever the app's global limit says.
           number_limits: imageUploadEnabled ? 1 : 0,
+          // A plain file picker: no camera capture, no "paste an image link" popover.
+          transfer_methods: [TransferMethod.local_file],
           image_file_size_limit: file_upload?.fileUploadConfig?.image_file_size_limit || system_parameters?.image_file_size_limit || 10,
         })
+        // The attachment bar is for documents/audio/video. When the app accepts images only it
+        // duplicates the photo picker, and it renders light-on-dark, so keep it for mixed apps.
+        const hasNonImageType = allowedTypes.some(type => type !== 'image')
         setFileConfig({
-          enabled: outerFileUploadEnabled,
+          enabled: outerFileUploadEnabled && hasNonImageType,
           allowed_file_types: file_upload?.allowed_file_types,
           allowed_file_extensions: file_upload?.allowed_file_extensions,
           allowed_file_upload_methods: file_upload?.allowed_file_upload_methods,
